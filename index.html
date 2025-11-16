@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kenyol - Alışverişin Yeni Yolu</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        header {
+            background-color: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+        }
+
+        .site-logo {
+            max-height: 40px;
+            margin-right: 10px;
+        }
+
+        .site-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+
+        .products-section {
+            padding: 40px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--dark);
+            font-size: 2rem;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .product-card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .product-actions .btn {
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .admin-product-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .admin-product-actions .btn {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        .modal-title {
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .admin-panel {
+            display: none;
+            padding: 40px 0;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .product-form {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .upload-preview {
+            max-width: 200px;
+            margin-top: 10px;
+            display: none;
+            border-radius: 8px;
+        }
+
+        .products-list {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .products-list h3 {
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .product-item:last-child {
+            border-bottom: none;
+        }
+
+        .product-item-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .product-item-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 40px 0;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .footer-section p {
+            margin-bottom: 10px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .social-links a {
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-wrap: wrap;
+            }
+            .nav-links {
+                display: none;
+            }
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            .hero p {
+                font-size: 1.1rem;
+            }
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 20px;
+            }
+            .product-actions {
+                flex-direction: column;
+            }
+            .product-actions .btn {
+                min-width: 100%;
+            }
+            .admin-actions {
+                flex-direction: column;
+            }
+            .admin-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <img id="siteLogo" src="" alt="Site Logo" class="site-logo" style="display: none;">
+                    <h1 class="site-title">Kenyol</h1>
+                </div>
+                <nav class="nav-links">
+                    <a href="#home">Ana Sayfa</a>
+                    <a href="#products">Ürünler</a>
+                    <a href="#about">Hakkımızda</a>
+                </nav>
+                <div class="auth-buttons">
+                    <button class="btn btn-outline" id="loginBtn">Giriş Yap</button>
+                    <button class="btn btn-primary" id="registerBtn">Kayıt Ol</button>
+                    <button class="btn btn-secondary" id="adminBtn" style="display: none;">Admin Paneli</button>
+                    <button class="btn btn-outline" id="logoutBtn" style="display: none;">Çıkış Yap</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="container">
+            <h1>Kenyol ile Alışverişin Keyfini Çıkarın</h1>
+            <p>En kaliteli ürünleri en uygun fiyatlarla bulabileceğiniz güvenilir alışveriş platformu</p>
+            <button class="btn btn-secondary" id="exploreBtn">Hemen Keşfet</button>
+        </div>
+    </section>
+
+    <section class="products-section" id="products">
+        <div class="container">
+            <h2 class="section-title">Popüler Ürünler</h2>
+            <div class="loading" id="productsLoading">
+                <div class="loading-spinner"></div>
+                <p>Ürünler yükleniyor...</p>
+            </div>
+            <div class="products-grid" id="productsGrid">
+                <!-- Ürünler buraya gelecek -->
+            </div>
+        </div>
+    </section>
+
+    <section class="admin-panel" id="adminPanel">
+        <div class="container">
+            <h2 class="section-title">Admin Paneli</h2>
+            <div class="admin-actions">
+                <button class="btn btn-primary" id="addProductBtn">Ürün Ekle</button>
+                <button class="btn btn-secondary" id="uploadLogoBtn">Logo Yükle</button>
+                <button class="btn btn-warning" id="manageProductsBtn">Ürünleri Yönet</button>
+                <button class="btn btn-outline" id="backToSiteBtn">Siteye Dön</button>
+            </div>
+            
+            <div class="product-form" id="productForm" style="display: none;">
+                <h3>Yeni Ürün Ekle</h3>
+                <form id="newProductForm">
+                    <div class="form-group">
+                        <label for="productName">Ürün Adı</label>
+                        <input type="text" id="productName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productPrice">Fiyat</label>
+                        <input type="number" id="productPrice" class="form-control" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productDescription">Açıklama</label>
+                        <textarea id="productDescription" class="form-control" rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="productImage">Ürün Resmi</label>
+                        <input type="file" id="productImage" class="form-control" accept="image/*" required>
+                        <img id="imagePreview" class="upload-preview" alt="Resim Önizleme">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Ürünü Ekle</button>
+                </form>
+            </div>
+            
+            <div class="product-form" id="logoForm" style="display: none;">
+                <h3>Logo Yükle</h3>
+                <form id="uploadLogoForm">
+                    <div class="form-group">
+                        <label for="logoFile">Logo Seçin</label>
+                        <input type="file" id="logoFile" class="form-control" accept="image/*" required>
+                        <img id="logoPreview" class="upload-preview" alt="Logo Önizleme">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Logoyu Yükle</button>
+                </form>
+            </div>
+            
+            <div class="products-list" id="productsList" style="display: none;">
+                <h3>Mevcut Ürünler</h3>
+                <div id="adminProductsList">
+                    <!-- Admin ürün listesi buraya gelecek -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="about">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Kenyol</h3>
+                    <p>Güvenilir alışverişin adresi. Müşteri memnuniyeti bizim için önceliktir.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Hızlı Bağlantılar</h3>
+                    <p><a href="#home">Ana Sayfa</a></p>
+                    <p><a href="#products">Ürünler</a></p>
+                    <p><a href="#about">Hakkımızda</a></p>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 Kenyol. Tüm hakları saklıdır.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal'lar -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeLoginModal">&times;</span>
+            <h2 class="modal-title">Giriş Yap</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">E-posta</label>
+                    <input type="email" id="loginEmail" class="form-control" required value="admin@kenyol.com">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Şifre</label>
+                    <input type="password" id="loginPassword" class="form-control" required value="admin123">
+                </div>
+                <button type="submit" class="btn btn-primary">Giriş Yap</button>
+            </form>
+            <p style="margin-top: 15px; text-align: center; color: #666;">
+                Demo: admin@kenyol.com / admin123
+            </p>
+        </div>
+    </div>
+
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeRegisterModal">&times;</span>
+            <h2 class="modal-title">Kayıt Ol</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="registerName">Ad Soyad</label>
+                    <input type="text" id="registerName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">E-posta</label>
+                    <input type="email" id="registerEmail" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Şifre</label>
+                    <input type="password" id="registerPassword" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Kayıt Ol</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="productDetailModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeProductDetailModal">&times;</span>
+            <div id="productDetailContent"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="notificationModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeNotificationModal">&times;</span>
+            <h2 class="modal-title">Bilgi</h2>
+            <p id="notificationMessage"></p>
+            <button class="btn btn-primary" id="closeNotificationBtn">Tamam</button>
+        </div>
+    </div>
+
+    <div class="modal" id="deleteConfirmModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeDeleteConfirmModal">&times;</span>
+            <h2 class="modal-title">Ürünü Sil</h2>
+            <p id="deleteConfirmMessage">Bu ürünü silmek istediğinizden emin misiniz?</p>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-danger" id="confirmDeleteBtn">Evet, Sil</button>
+                <button class="btn btn-outline" id="cancelDeleteBtn">İptal</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 🔥 FIREBASE CONFIG - SENİN PROJEN 🔥
+        const firebaseConfig = {
+            apiKey: "AIzaSyA7XLPxhR5BW9aej91EOCBhpbo5DyGXPCg",
+            authDomain: "kenyol-store.firebaseapp.com",
+            projectId: "kenyol-store",
+            storageBucket: "kenyol-store.firebasestorage.app",
+            messagingSenderId: "612357489392",
+            appId: "1:612357489392:web:4b583b1cf678d827857835"
+        };
+
+        // Firebase'i başlat
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // DOM Elements
+        const productsGrid = document.getElementById('productsGrid');
+        const productsLoading = document.getElementById('productsLoading');
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const adminBtn = document.getElementById('adminBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const exploreBtn = document.getElementById('exploreBtn');
+        
+        // Modal'lar
+        const loginModal = document.getElementById('loginModal');
+        const registerModal = document.getElementById('registerModal');
+        const productDetailModal = document.getElementById('productDetailModal');
+        const notificationModal = document.getElementById('notificationModal');
+        const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+        
+        // Form'lar
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        
+        // Admin paneli
+        const adminPanel = document.getElementById('adminPanel');
+        const addProductBtn = document.getElementById('addProductBtn');
+        const uploadLogoBtn = document.getElementById('uploadLogoBtn');
+        const manageProductsBtn = document.getElementById('manageProductsBtn');
+        const backToSiteBtn = document.getElementById('backToSiteBtn');
+        const productForm = document.getElementById('productForm');
+        const logoForm = document.getElementById('logoForm');
+        const productsList = document.getElementById('productsList');
+        const newProductForm = document.getElementById('newProductForm');
+        const uploadLogoForm = document.getElementById('uploadLogoForm');
+        const productImage = document.getElementById('productImage');
+        const imagePreview = document.getElementById('imagePreview');
+        const logoFile = document.getElementById('logoFile');
+        const logoPreview = document.getElementById('logoPreview');
+        const siteLogo = document.getElementById('siteLogo');
+        const adminProductsList = document.getElementById('adminProductsList');
+
+        let currentUser = null;
+        let isAdmin = false;
+        let productToDelete = null;
+        let products = [];
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', function() {
+            init();
+        });
+
+        function init() {
+            loadUserFromStorage();
+            setupEventListeners();
+            loadProductsFromFirebase();
+            loadLogoFromFirebase();
+            updateAuthUI();
+        }
+
+        // Kullanıcı işlemleri - BASİT VE ÇALIŞAN
+        function loadUserFromStorage() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                isAdmin = currentUser.isAdmin;
+            }
+        }
+
+        function saveUserToStorage() {
+            if (currentUser) {
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            } else {
+                localStorage.removeItem('currentUser');
+            }
+        }
+
+        function updateAuthUI() {
+            if (currentUser) {
+                loginBtn.style.display = 'none';
+                registerBtn.style.display = 'none';
+                logoutBtn.style.display = 'inline-block';
+                
+                if (isAdmin) {
+                    adminBtn.style.display = 'inline-block';
+                } else {
+                    adminBtn.style.display = 'none';
+                    adminPanel.style.display = 'none';
+                }
+            } else {
+                loginBtn.style.display = 'inline-block';
+                registerBtn.style.display = 'inline-block';
+                logoutBtn.style.display = 'none';
+                adminBtn.style.display = 'none';
+                adminPanel.style.display = 'none';
+            }
+        }
+
+        // Firebase'den ürünleri yükle - HERKESTE GÖZÜKECEK
+        async function loadProductsFromFirebase() {
+            try {
+                productsLoading.style.display = 'block';
+                const snapshot = await db.collection('products').orderBy('createdAt', 'desc').get();
+                products = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    products.push({ 
+                        id: doc.id, 
+                        name: data.name,
+                        price: data.price,
+                        description: data.description,
+                        image: data.image,
+                        createdAt: data.createdAt
+                    });
+                });
+                displayProducts();
+            } catch (error) {
+                console.error('Ürünler yüklenirken hata:', error);
+                showNotification('Ürünler yüklenirken hata oluştu');
+            } finally {
+                productsLoading.style.display = 'none';
+            }
+        }
+
+        // Firebase'e ürün ekle - BASE64 İLE (SORUNSUZ)
+        async function addProductToFirebase(product) {
+            try {
+                const docRef = await db.collection('products').add({
+                    name: product.name,
+                    price: product.price,
+                    description: product.description,
+                    image: product.image,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                return docRef.id;
+            } catch (error) {
+                console.error('Ürün eklenirken hata:', error);
+                throw error;
+            }
+        }
+
+        // Firebase'den ürün sil
+        async function deleteProductFromFirebase(productId) {
+            try {
+                await db.collection('products').doc(productId).delete();
+                return true;
+            } catch (error) {
+                console.error('Ürün silinirken hata:', error);
+                throw error;
+            }
+        }
+
+        // Firebase'e logo yükle
+        async function uploadLogoToFirebase(logoData) {
+            try {
+                await db.collection('settings').doc('siteLogo').set({
+                    logoUrl: logoData,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                return true;
+            } catch (error) {
+                console.error('Logo yüklenirken hata:', error);
+                throw error;
+            }
+        }
+
+        // Firebase'den logo yükle
+        async function loadLogoFromFirebase() {
+            try {
+                const doc = await db.collection('settings').doc('siteLogo').get();
+                if (doc.exists) {
+                    const data = doc.data();
+                    siteLogo.src = data.logoUrl;
+                    siteLogo.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Logo yüklenirken hata:', error);
+            }
+        }
+
+        // Ürünleri göster - HERKESTE GÖZÜKECEK
+        function displayProducts() {
+            productsGrid.innerHTML = '';
+            
+            if (products.length === 0) {
+                productsGrid.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; padding: 40px; color: #666;">Henüz ürün bulunmamaktadır. Admin girişi yaparak ürün ekleyebilirsiniz.</p>';
+                return;
+            }
+            
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.innerHTML = `
+                    ${isAdmin ? `
+                        <div class="admin-product-actions">
+                            <button class="btn btn-danger delete-product" data-id="${product.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    ` : ''}
+                    <img src="${product.image}" alt="${product.name}" class="product-image" 
+                         onerror="this.src='https://via.placeholder.com/300x200?text=Resim+Yüklenemedi'">
+                    <div class="product-info">
+                        <h3 class="product-title">${product.name}</h3>
+                        <p class="product-price">${product.price.toFixed(2)} TL</p>
+                        <p style="color: #666; font-size: 0.9rem; margin-bottom: 15px;">${product.description}</p>
+                        <div class="product-actions">
+                            <button class="btn btn-primary buy-now" data-id="${product.id}">Satın Al</button>
+                            <button class="btn btn-secondary telegram-buy" data-id="${product.id}">Telegram'dan Al</button>
+                        </div>
+                    </div>
+                `;
+                productsGrid.appendChild(productCard);
+            });
+            
+            setupProductEventListeners();
+        }
+
+        // Admin ürün listesi
+        function displayAdminProducts() {
+            adminProductsList.innerHTML = '';
+            
+            if (products.length === 0) {
+                adminProductsList.innerHTML = '<p style="text-align: center; padding: 40px; color: #666;">Henüz ürün bulunmamaktadır.</p>';
+                return;
+            }
+            
+            products.forEach(product => {
+                const productItem = document.createElement('div');
+                productItem.className = 'product-item';
+                productItem.innerHTML = `
+                    <div class="product-item-info">
+                        <img src="${product.image}" alt="${product.name}" class="product-item-image"
+                             onerror="this.src='https://via.placeholder.com/60x60?text=Resim'">
+                        <div>
+                            <h4>${product.name}</h4>
+                            <p>${product.price.toFixed(2)} TL</p>
+                            <small style="color: #666;">${product.description.substring(0, 50)}...</small>
+                        </div>
+                    </div>
+                    <div class="product-item-actions">
+                        <button class="btn btn-danger delete-product-admin" data-id="${product.id}">Sil</button>
+                    </div>
+                `;
+                adminProductsList.appendChild(productItem);
+            });
+            
+            document.querySelectorAll('.delete-product-admin').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const productId = e.target.getAttribute('data-id');
+                    confirmDeleteProduct(productId);
+                });
+            });
+        }
+
+        // Ürün detayını göster
+        function showProductDetail(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            const productDetailContent = document.getElementById('productDetailContent');
+            productDetailContent.innerHTML = `
+                <img src="${product.image}" alt="${product.name}" 
+                     style="width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; margin-bottom: 20px;">
+                <h2 style="color: var(--dark); margin-bottom: 10px;">${product.name}</h2>
+                <p class="product-price" style="font-size: 1.5rem; color: var(--primary); margin-bottom: 15px;">${product.price.toFixed(2)} TL</p>
+                <p style="color: #666; line-height: 1.6; margin-bottom: 20px;">${product.description}</p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="handleBuyNow('${product.id}')">Satın Al</button>
+                    <button class="btn btn-secondary" onclick="handleTelegramBuy('${product.id}')">Telegram'dan Al</button>
+                </div>
+            `;
+            
+            productDetailModal.style.display = 'flex';
+        }
+
+        // Satın alma işlemleri
+        function handleBuyNow(productId) {
+            const product = products.find(p => p.id === productId);
+            showNotification(`🎉 ${product.name} satın alma işlemi başlatıldı!`);
+            productDetailModal.style.display = 'none';
+        }
+
+        function handleTelegramBuy(productId) {
+            const product = products.find(p => p.id === productId);
+            showNotification(`📱 ${product.name} için Telegram siparişi oluşturuldu!`);
+            productDetailModal.style.display = 'none';
+        }
+
+        // Event listeners
+        function setupEventListeners() {
+            // Auth butonları
+            loginBtn.addEventListener('click', () => loginModal.style.display = 'flex');
+            registerBtn.addEventListener('click', () => registerModal.style.display = 'flex');
+            logoutBtn.addEventListener('click', handleLogout);
+            exploreBtn.addEventListener('click', () => {
+                document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            // Modal kapatma
+            document.querySelectorAll('.close-modal').forEach(closeBtn => {
+                closeBtn.addEventListener('click', (e) => {
+                    e.target.closest('.modal').style.display = 'none';
+                });
+            });
+            
+            // Modal dışına tıklayarak kapatma
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    e.target.style.display = 'none';
+                }
+            });
+            
+            // Form submit
+            loginForm.addEventListener('submit', handleLogin);
+            registerForm.addEventListener('submit', handleRegister);
+            
+            // Admin butonları
+            adminBtn.addEventListener('click', () => {
+                adminPanel.style.display = 'block';
+                window.scrollTo({ top: document.getElementById('adminPanel').offsetTop, behavior: 'smooth' });
+            });
+            
+            backToSiteBtn.addEventListener('click', () => {
+                adminPanel.style.display = 'none';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            
+            addProductBtn.addEventListener('click', () => {
+                productForm.style.display = 'block';
+                logoForm.style.display = 'none';
+                productsList.style.display = 'none';
+            });
+            
+            uploadLogoBtn.addEventListener('click', () => {
+                logoForm.style.display = 'block';
+                productForm.style.display = 'none';
+                productsList.style.display = 'none';
+            });
+            
+            manageProductsBtn.addEventListener('click', () => {
+                productsList.style.display = 'block';
+                productForm.style.display = 'none';
+                logoForm.style.display = 'none';
+                displayAdminProducts();
+            });
+            
+            // Ürün ekleme
+            newProductForm.addEventListener('submit', handleAddProduct);
+            
+            // Logo yükleme
+            uploadLogoForm.addEventListener('submit', handleUploadLogo);
+            
+            // Resim önizleme
+            productImage.addEventListener('change', (e) => handleImagePreview(e, imagePreview));
+            logoFile.addEventListener('change', (e) => handleImagePreview(e, logoPreview));
+            
+            // Ürün silme
+            document.getElementById('confirmDeleteBtn').addEventListener('click', handleConfirmDelete);
+            document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+                deleteConfirmModal.style.display = 'none';
+            });
+
+            // Notification kapatma
+            document.getElementById('closeNotificationBtn').addEventListener('click', () => {
+                notificationModal.style.display = 'none';
+            });
+        }
+
+        function setupProductEventListeners() {
+            document.querySelectorAll('.delete-product').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const productId = e.target.closest('.delete-product').getAttribute('data-id');
+                    confirmDeleteProduct(productId);
+                });
+            });
+            
+            document.querySelectorAll('.buy-now').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const productId = e.target.getAttribute('data-id');
+                    handleBuyNow(productId);
+                });
+            });
+            
+            document.querySelectorAll('.telegram-buy').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const productId = e.target.getAttribute('data-id');
+                    handleTelegramBuy(productId);
+                });
+            });
+        }
+
+        function handleImagePreview(event, previewElement) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewElement.src = e.target.result;
+                    previewElement.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function handleAddProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('productName').value;
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const description = document.getElementById('productDescription').value;
+            const file = productImage.files[0];
+            
+            if (!file) {
+                showNotification('Lütfen bir resim seçin!');
+                return;
+            }
+            
+            if (!name || !price || !description) {
+                showNotification('Lütfen tüm alanları doldurun!');
+                return;
+            }
+            
+            try {
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    const newProduct = {
+                        name: name,
+                        price: price,
+                        description: description,
+                        image: e.target.result
+                    };
+                    
+                    await addProductToFirebase(newProduct);
+                    await loadProductsFromFirebase();
+                    newProductForm.reset();
+                    imagePreview.style.display = 'none';
+                    productForm.style.display = 'none';
+                    showNotification('✅ Ürün başarıyla eklendi! Herkes görebilir.');
+                };
+                reader.readAsDataURL(file);
+            } catch (error) {
+                showNotification('❌ Ürün eklenirken hata oluştu: ' + error.message);
+            }
+        }
+
+        async function handleUploadLogo(e) {
+            e.preventDefault();
+            const file = logoFile.files[0];
+            if (!file) {
+                showNotification('Lütfen bir logo seçin!');
+                return;
+            }
+            
+            try {
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    await uploadLogoToFirebase(e.target.result);
+                    siteLogo.src = e.target.result;
+                    siteLogo.style.display = 'block';
+                    uploadLogoForm.reset();
+                    logoPreview.style.display = 'none';
+                    logoForm.style.display = 'none';
+                    showNotification('✅ Logo başarıyla yüklendi!');
+                };
+                reader.readAsDataURL(file);
+            } catch (error) {
+                showNotification('❌ Logo yüklenirken hata oluştu');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // BASİT GİRİŞ SİSTEMİ - KESİN ÇALIŞIR
+            if (email === 'admin@kenyol.com' && password === 'admin123') {
+                currentUser = { 
+                    email: email, 
+                    isAdmin: true,
+                    name: 'Admin'
+                };
+                saveUserToStorage();
+                updateAuthUI();
+                loginModal.style.display = 'none';
+                showNotification('✅ Admin girişi başarılı!');
+            } else {
+                showNotification('❌ Hatalı e-posta veya şifre! Demo: admin@kenyol.com / admin123');
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            
+            // BASİT KAYIT SİSTEMİ - KESİN ÇALIŞIR
+            if (name && email && password) {
+                currentUser = { 
+                    email: email, 
+                    isAdmin: false,
+                    name: name
+                };
+                saveUserToStorage();
+                updateAuthUI();
+                registerModal.style.display = 'none';
+                showNotification('✅ Kayıt başarılı! Hoş geldin ' + name);
+            } else {
+                showNotification('❌ Lütfen tüm alanları doldurun!');
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            isAdmin = false;
+            saveUserToStorage();
+            updateAuthUI();
+            showNotification('👋 Çıkış yapıldı!');
+        }
+
+        function confirmDeleteProduct(productId) {
+            productToDelete = productId;
+            const product = products.find(p => p.id === productId);
+            document.getElementById('deleteConfirmMessage').textContent = 
+                `"${product.name}" ürününü silmek istediğinizden emin misiniz?`;
+            deleteConfirmModal.style.display = 'flex';
+        }
+
+        async function handleConfirmDelete() {
+            if (productToDelete) {
+                try {
+                    await deleteProductFromFirebase(productToDelete);
+                    await loadProductsFromFirebase();
+                    if (productsList.style.display === 'block') {
+                        displayAdminProducts();
+                    }
+                    deleteConfirmModal.style.display = 'none';
+                    showNotification('✅ Ürün başarıyla silindi!');
+                } catch (error) {
+                    showNotification('❌ Ürün silinirken hata oluştu');
+                }
+            }
+        }
+
+        function showNotification(message) {
+            document.getElementById('notificationMessage').textContent = message;
+            notificationModal.style.display = 'flex';
+        }
+
+        // Global functions
+        window.handleBuyNow = handleBuyNow;
+        window.handleTelegramBuy = handleTelegramBuy;
+    </script>
+</body>
+</html>
